@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Open in Visual Studio 2022 with the "Microsoft Reporting Services Projects" extension. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="Current" DefaultTargets="Build">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <ProjectGuid>{25519333-70DA-4EE5-B164-6849F0973B92}</ProjectGuid>
+    <Name>TaskTracker.Reports</Name>
+    <RootNamespace>TaskTracker.Reports</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <FullPath>Debug</FullPath>
+    <OutputPath>bin\Debug</OutputPath>
+    <ErrorLevel>2</ErrorLevel>
+    <OverwriteDatasets>False</OverwriteDatasets>
+    <OverwriteDataSources>False</OverwriteDataSources>
+    <TargetServerVersion>SSRS2016</TargetServerVersion>
+    <Platform>Win32</Platform>
+    <TargetServerURL>http://localhost/ReportServer</TargetServerURL>
+    <TargetReportFolder>TaskTracker</TargetReportFolder>
+    <TargetDatasetFolder>TaskTracker/Datasets</TargetDatasetFolder>
+    <TargetDataSourceFolder>TaskTracker/Data Sources</TargetDataSourceFolder>
+    <TargetReportPartFolder>TaskTracker/Report Parts</TargetReportPartFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <DataSource Include="TaskTrackerDS.rds" />
+  </ItemGroup>
+  <ItemGroup>
+    <Report Include="ProjectSummary.rdl" />
+    <Report Include="TasksByStatus.rdl" />
+    <Report Include="ProjectDrillDown.rdl" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Reporting Services\Microsoft.ReportingServices.MSBuilder.targets" />
+</Project>

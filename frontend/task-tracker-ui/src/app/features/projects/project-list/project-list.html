@@ -1,0 +1,46 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Track progress across every project at a glance.</p>
+  </div>
+  <a routerLink="/projects/new" class="btn btn--primary"><span aria-hidden="true">+</span> New project</a>
+</div>
+
+@if (loading()) {
+  <p role="status" class="state-message">Loading projects…</p>
+} @else if (error()) {
+  <div role="alert" class="alert alert--error">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn--secondary" (click)="load()">Try again</button>
+  </div>
+} @else if (projects().length === 0) {
+  <div class="empty-state">
+    <h2>No projects yet</h2>
+    <p>Create your first project to start adding tasks.</p>
+    <a routerLink="/projects/new" class="btn btn--primary">Create a project</a>
+  </div>
+} @else {
+  <ul class="project-grid" role="list">
+    @for (project of projects(); track project.id) {
+      <li class="card project-card">
+        <h2 class="project-card__title">
+          <a [routerLink]="['/projects', project.id]" class="card-link">{{ project.name }}</a>
+        </h2>
+        @if (project.description) {
+          <p class="project-card__description">{{ project.description }}</p>
+        }
+        <dl class="meta">
+          <div><dt>Start</dt><dd>{{ project.startDate | date: 'mediumDate' }}</dd></div>
+          <div><dt>Due</dt><dd>{{ project.dueDate ? (project.dueDate | date: 'mediumDate') : 'No due date' }}</dd></div>
+        </dl>
+        <div class="progress">
+          <p class="progress__label" [id]="'progress-' + project.id">
+            {{ project.completedTasks }} of {{ project.totalTasks }} tasks done
+            <span class="progress__percent">{{ project.percentComplete }}%</span>
+          </p>
+          <progress max="100" [value]="project.percentComplete" [attr.aria-labelledby]="'progress-' + project.id"></progress>
+        </div>
+      </li>
+    }
+  </ul>
+}

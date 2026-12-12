@@ -1,0 +1,484 @@
+@use 'styles/tokens' as *;
+
+/*
+ * Color palette. Every text/background pair below meets WCAG 2.2 AA (4.5:1 for text,
+ * 3:1 for UI components and focus indicators). Ratios are noted next to each token
+ * and verified in the frontend README.
+ */
+:root {
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1f6;
+  --color-border: #d4d9e2;        // decorative borders
+  --color-border-strong: #6b7280; // form control borders: 4.8:1 on white (≥ 3:1)
+  --color-text: #111827;          // 17.7:1 on white
+  --color-text-muted: #4b5563;    // 7.6:1 on white, 7.0:1 on --color-bg
+  --color-primary: #1d4ed8;       // 6.7:1 on white; white text on it 6.7:1
+  --color-primary-hover: #1e40af;
+  --color-danger: #b91c1c;        // 6.5:1 on white
+  --color-danger-bg: #fef2f2;
+  --color-success: #166534;       // on #dcfce7: 6.5:1
+  --color-success-bg: #dcfce7;
+  --color-warning: #92400e;       // on #fef3c7: 6.4:1
+  --color-warning-bg: #fef3c7;
+  --color-info: #1e40af;          // on #dbeafe: 7.2:1
+  --color-info-bg: #dbeafe;
+  --color-focus: #1d4ed8;
+
+  --shadow-sm: 0 1px 2px rgb(17 24 39 / 0.06);
+  --shadow-md: 0 4px 12px rgb(17 24 39 / 0.1);
+  --shadow-lg: 0 10px 30px rgb(17 24 39 / 0.2);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%; // respect the user's browser font size
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 $space-3; }
+h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; }
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.15em;
+  &:hover { color: var(--color-primary-hover); }
+}
+
+/* Visible focus for every interactive element (WCAG 2.4.7 / 2.4.13): 3px, 3:1+ contrast, offset so it isn't hidden. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.page-title:focus { outline: none; } // headings are focused programmatically on navigation, not by the user
+
+.container {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+/* ---------- Accessibility helpers ---------- */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: $space-2;
+  left: $space-2;
+  z-index: 100;
+  padding: $space-3 $space-4;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: $radius-md;
+  transform: translateY(-150%);
+
+  &:focus { transform: none; color: #fff; }
+  &:focus-visible { outline-color: var(--color-text); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Layout pieces ---------- */
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-5;
+}
+
+.page-subtitle { margin: 0; color: var(--color-text-muted); }
+
+.section { margin-top: $space-6; }
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-3;
+
+  .section-title { margin: 0; }
+}
+
+.section-title { font-size: 1.125rem; }
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  padding: $space-5;
+  box-shadow: var(--shadow-sm);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  list-style: none;
+  margin: 0 0 $space-3;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+
+  li + li::before { content: '/'; margin-right: $space-2; color: var(--color-text-muted); }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-5;
+  margin: 0;
+  font-size: 0.875rem;
+
+  dt { color: var(--color-text-muted); }
+  dd { margin: 0; font-weight: 600; }
+
+  &--wide { gap: $space-4 $space-6; font-size: 1rem; }
+}
+
+.button-row { display: flex; flex-wrap: wrap; gap: $space-3; }
+
+.state-message { color: var(--color-text-muted); }
+
+.empty-state {
+  text-align: center;
+  padding: $space-8 $space-4;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: $radius-lg;
+}
+
+/* ---------- Buttons (min 44px tall, well above the 24px target size of WCAG 2.5.8) ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-height: 2.75rem;
+  padding: 0 $space-4;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+
+  &:disabled { cursor: not-allowed; opacity: 0.6; }
+
+  &--primary {
+    background: var(--color-primary);
+    color: #fff;
+    &:hover:not(:disabled) { background: var(--color-primary-hover); color: #fff; }
+  }
+  &--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+    &:hover:not(:disabled) { background: var(--color-surface-muted); color: var(--color-text); }
+  }
+  &--danger {
+    background: var(--color-danger);
+    color: #fff;
+    &:hover { background: #991b1b; color: #fff; }
+  }
+  &--danger-outline {
+    background: var(--color-surface);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+    &:hover { background: var(--color-danger-bg); }
+  }
+  &--ghost {
+    background: transparent;
+    color: var(--color-primary);
+    &:hover { background: var(--color-info-bg); }
+  }
+  &--ghost-danger {
+    background: transparent;
+    color: var(--color-danger);
+    &:hover { background: var(--color-danger-bg); }
+  }
+  &--sm { min-height: 2.25rem; padding: 0 $space-3; font-size: 0.875rem; }
+}
+
+/* ---------- Forms ---------- */
+
+.form-layout { max-width: 42rem; }
+
+.form { display: flex; flex-direction: column; gap: $space-4; }
+
+.form-hint { margin: 0; color: var(--color-text-muted); font-size: 0.875rem; }
+
+.required-mark { color: var(--color-danger); font-weight: 700; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  min-width: 0;
+
+  label, legend { font-weight: 600; }
+}
+
+.field-row {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+input[type='text'], input[type='search'], input[type='date'], select, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: $space-2 $space-3;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: $radius-md;
+
+  &:hover { border-color: var(--color-text); }
+
+  // Error state: thicker red border plus the text message (not color alone).
+  &[aria-invalid='true'] {
+    border: 2px solid var(--color-danger);
+    background: var(--color-danger-bg);
+  }
+}
+
+textarea { resize: vertical; }
+
+.select--compact { min-height: 2.25rem; width: auto; padding-block: $space-1; font-size: 0.875rem; }
+
+.field-hint { margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
+
+.field-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+  font-size: 0.9375rem;
+
+  &:empty { display: none; }
+
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-right: $space-2;
+    border-radius: 50%;
+    background: var(--color-danger);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+}
+
+.radio-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  legend { padding: 0; margin-bottom: $space-1; }
+
+  &__options { display: flex; flex-wrap: wrap; gap: $space-2; }
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 2.75rem;
+  padding: 0 $space-4;
+  border: 1px solid var(--color-border-strong);
+  border-radius: $radius-md;
+  background: var(--color-surface);
+  font-weight: 500 !important;
+  cursor: pointer;
+
+  input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-primary); }
+
+  &:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-info-bg);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+}
+
+/* ---------- Feedback ---------- */
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  margin-bottom: $space-4;
+  border-radius: $radius-md;
+  border-left: 4px solid;
+
+  p { margin: 0; }
+
+  &--error { background: var(--color-danger-bg); border-color: var(--color-danger); color: var(--color-danger); font-weight: 600; }
+}
+
+.error-summary {
+  padding: $space-4 $space-5;
+  margin-bottom: $space-4;
+  border: 3px solid var(--color-danger);
+  border-radius: $radius-md;
+  background: var(--color-surface);
+
+  &:focus { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+  &__title { font-size: 1.125rem; }
+
+  ul { margin: 0; padding-left: $space-5; }
+  a { color: var(--color-danger); font-weight: 600; }
+}
+
+/* ---------- Badges ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem $space-2;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--todo { background: var(--color-surface-muted); color: #374151; }       // 9.1:1
+  &--inprogress { background: var(--color-info-bg); color: var(--color-info); }
+  &--done { background: var(--color-success-bg); color: var(--color-success); }
+}
+
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: 0.875rem;
+  white-space: nowrap;
+
+  &__dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; }
+  &--low .priority__dot { background: #6b7280; }
+  &--medium .priority__dot { background: #b45309; }
+  &--high .priority__dot { background: var(--color-danger); }
+  &--high { font-weight: 700; }
+}
+
+.tag {
+  display: inline-block;
+  margin-left: $space-2;
+  padding: 0 $space-2;
+  border-radius: $radius-sm;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &--overdue { background: var(--color-warning-bg); color: var(--color-warning); }
+}
+
+/* ---------- Tables ---------- */
+
+// Narrow screens scroll the table inside a focusable region (WCAG 1.4.10 allows 2D scrolling for data tables).
+.table-wrap {
+  position: relative; // contains the absolutely positioned .visually-hidden text so it can't widen the page
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+
+  th, td {
+    padding: $space-3 $space-4;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  thead th {
+    background: var(--color-surface-muted);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #374151;
+    white-space: nowrap;
+  }
+
+  tbody th { font-weight: 600; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tbody tr:hover { background: #f9fafb; }
+}
+
+/* ---------- Progress ---------- */
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+
+  &::-webkit-progress-bar { background: var(--color-surface-muted); }
+  &::-webkit-progress-value { background: var(--color-primary); border-radius: 999px; }
+  &::-moz-progress-bar { background: var(--color-primary); }
+}
+
+/* ---------- Dialog ---------- */
+
+.dialog {
+  width: min(100% - 2rem, 28rem);
+  padding: $space-5;
+  border: 0;
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+
+  &::backdrop { background: rgb(17 24 39 / 0.5); }
+  &__title { font-size: 1.25rem; }
+  &__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: $space-3; margin-top: $space-5; }
+}

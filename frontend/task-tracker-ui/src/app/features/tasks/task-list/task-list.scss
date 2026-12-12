@@ -1,0 +1,40 @@
+@use '../../../../styles/tokens' as *;
+
+.filters {
+  display: grid;
+  gap: $space-3 $space-4;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+  margin-bottom: $space-4;
+
+  .field { margin: 0; }
+  &__clear { justify-self: start; }
+}
+
+.results-count {
+  margin: 0 0 $space-3;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.task-title { font-weight: 600; }
+
+.row--done .task-title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.nowrap { white-space: nowrap; }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  margin-top: $space-4;
+}

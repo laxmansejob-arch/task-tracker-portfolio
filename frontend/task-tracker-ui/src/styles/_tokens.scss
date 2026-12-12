@@ -1,0 +1,15 @@
+// Spacing, radius and breakpoints as Sass variables; colors as CSS custom properties
+// (defined in styles.scss) so they could be themed at runtime.
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-8: 3rem;
+
+$radius-sm: 0.375rem;
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+
+$bp-md: 48rem;

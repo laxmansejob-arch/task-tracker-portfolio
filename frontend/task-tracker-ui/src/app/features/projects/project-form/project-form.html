@@ -1,0 +1,63 @@
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <ol>
+    <li><a routerLink="/projects">Projects</a></li>
+    <li><span aria-current="page">{{ isEdit() ? 'Edit project' : 'New project' }}</span></li>
+  </ol>
+</nav>
+
+<h1 class="page-title">{{ isEdit() ? 'Edit project' : 'New project' }}</h1>
+
+@if (loadError()) {
+  <div role="alert" class="alert alert--error"><p>{{ loadError() }}</p></div>
+} @else {
+  <div class="form-layout">
+    <app-error-summary [errors]="errors()" />
+
+    @if (submitError()) {
+      <div role="alert" class="alert alert--error"><p>{{ submitError() }}</p></div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card form">
+      <p class="form-hint">Fields marked <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+      <div class="field">
+        <label for="project-name">Name <span class="required-mark" aria-hidden="true">*</span></label>
+        <input id="project-name" type="text" formControlName="name" autocomplete="off" required
+               [attr.aria-invalid]="invalid('name')" aria-describedby="project-name-error" />
+        <app-field-error [control]="form.controls.name" id="project-name-error" label="Name" />
+      </div>
+
+      <div class="field">
+        <label for="project-description">Description</label>
+        <textarea id="project-description" formControlName="description" rows="4"
+                  [attr.aria-invalid]="invalid('description')"
+                  aria-describedby="project-description-hint project-description-error"></textarea>
+        <p id="project-description-hint" class="field-hint">Optional. Up to 1000 characters.</p>
+        <app-field-error [control]="form.controls.description" id="project-description-error" label="Description" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="project-start">Start date <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="project-start" type="date" formControlName="startDate" required
+                 [attr.aria-invalid]="invalid('startDate')" aria-describedby="project-start-error" />
+          <app-field-error [control]="form.controls.startDate" id="project-start-error" label="Start date" />
+        </div>
+
+        <div class="field">
+          <label for="project-due">Due date</label>
+          <input id="project-due" type="date" formControlName="dueDate"
+                 [attr.aria-invalid]="invalid('dueDate')" aria-describedby="project-due-error" />
+          <app-field-error [control]="form.controls.dueDate" id="project-due-error" label="Due date" />
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create project' }}
+        </button>
+        <a [routerLink]="isEdit() ? ['/projects', id()] : ['/projects']" class="btn btn--secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+}

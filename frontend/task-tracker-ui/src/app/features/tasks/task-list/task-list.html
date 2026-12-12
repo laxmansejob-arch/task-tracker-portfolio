@@ -1,0 +1,114 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tasks</h1>
+    <p class="page-subtitle">Filter, update and manage tasks across all projects.</p>
+  </div>
+  <a routerLink="/tasks/new" class="btn btn--primary"><span aria-hidden="true">+</span> New task</a>
+</div>
+
+<form [formGroup]="filters" role="search" aria-label="Filter tasks" class="card filters" (ngSubmit)="reload()">
+  <div class="field">
+    <label for="filter-search">Search title</label>
+    <input id="filter-search" type="search" formControlName="search" placeholder="e.g. report" />
+  </div>
+  <div class="field">
+    <label for="filter-project">Project</label>
+    <select id="filter-project" formControlName="projectId">
+      <option value="">All projects</option>
+      @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-status">Status</label>
+    <select id="filter-status" formControlName="status">
+      <option value="">Any status</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-priority">Priority</label>
+    <select id="filter-priority" formControlName="priority">
+      <option value="">Any priority</option>
+      @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+  </div>
+  <button type="button" class="btn btn--secondary filters__clear" (click)="clearFilters()">Clear filters</button>
+</form>
+
+<!-- Polite live region: result counts are announced after each filter change. -->
+<p role="status" class="results-count">{{ loading() ? 'Loading tasks…' : rangeText() }}</p>
+
+@if (error()) {
+  <div role="alert" class="alert alert--error">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn--secondary" (click)="reload()">Try again</button>
+  </div>
+}
+
+@if (result(); as r) {
+  @if (r.items.length) {
+    <div class="table-wrap" role="region" aria-labelledby="task-table-caption" tabindex="0">
+      <table class="table">
+        <caption id="task-table-caption" class="visually-hidden">Tasks, sorted with open and soonest-due first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Project</th>
+            <th scope="col">Status</th>
+            <th scope="col">Priority</th>
+            <th scope="col">Due</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (task of r.items; track task.id) {
+            <tr [class.row--done]="task.status === 'Done'">
+              <th scope="row" class="task-title">{{ task.title }}</th>
+              <td><a [routerLink]="['/projects', task.projectId]">{{ task.projectName }}</a></td>
+              <td>
+                <label class="visually-hidden" [for]="'status-' + task.id">Status of {{ task.title }}</label>
+                <select class="select--compact" [id]="'status-' + task.id" [value]="task.status"
+                        (change)="changeStatus(task, $any($event.target).value)">
+                  @for (s of statuses; track s) {
+                    <option [value]="s" [selected]="s === task.status">{{ statusLabels[s] }}</option>
+                  }
+                </select>
+              </td>
+              <td><app-priority-badge [priority]="task.priority" /></td>
+              <td class="nowrap">
+                {{ task.dueDate ? (task.dueDate | date: 'mediumDate') : '—' }}
+                @if (task.isOverdue) { <span class="tag tag--overdue">Overdue</span> }
+              </td>
+              <td class="actions">
+                <a [routerLink]="['/tasks', task.id, 'edit']" class="btn btn--ghost btn--sm">
+                  Edit<span class="visually-hidden"> {{ task.title }}</span>
+                </a>
+                <button type="button" class="btn btn--ghost-danger btn--sm" (click)="askDelete(task)">
+                  Delete<span class="visually-hidden"> {{ task.title }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (r.totalPages > 1) {
+      <nav class="pagination" aria-label="Task pages">
+        <button type="button" class="btn btn--secondary btn--sm" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)">
+          <span aria-hidden="true">←</span> Previous<span class="visually-hidden"> page</span>
+        </button>
+        <span>Page {{ r.page }} of {{ r.totalPages }}</span>
+        <button type="button" class="btn btn--secondary btn--sm" [disabled]="r.page >= r.totalPages" (click)="goToPage(r.page + 1)">
+          Next<span class="visually-hidden"> page</span> <span aria-hidden="true">→</span>
+        </button>
+      </nav>
+    }
+  }
+}
+
+<app-confirm-dialog
+  heading="Delete this task?"
+  [message]="'“' + (pendingDelete()?.title ?? '') + '” will be permanently deleted.'"
+  confirmLabel="Delete task"
+  (confirmed)="confirmDelete()" />

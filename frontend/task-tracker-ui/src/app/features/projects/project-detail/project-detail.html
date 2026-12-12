@@ -1,0 +1,87 @@
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <ol>
+    <li><a routerLink="/projects">Projects</a></li>
+    <li><span aria-current="page">{{ project()?.name ?? 'Project' }}</span></li>
+  </ol>
+</nav>
+
+<!-- A single <h1> that exists from the first render, so focus placed on it after navigation survives the data load. -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ project()?.name ?? 'Project' }}</h1>
+    @if (project()?.description; as description) { <p class="page-subtitle">{{ description }}</p> }
+  </div>
+  @if (project(); as p) {
+    <div class="button-row">
+      <a [routerLink]="['/projects', p.id, 'edit']" class="btn btn--secondary">Edit project</a>
+      <button type="button" class="btn btn--danger-outline" (click)="confirmDialog().open()">Delete project</button>
+    </div>
+  }
+</div>
+
+@if (loading()) {
+  <p role="status" class="state-message">Loading project…</p>
+} @else if (error() && !project()) {
+  <div role="alert" class="alert alert--error"><p>{{ error() }}</p></div>
+} @else if (project(); as p) {
+
+  @if (error()) {
+    <div role="alert" class="alert alert--error"><p>{{ error() }}</p></div>
+  }
+
+  <section class="card" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="section-title">Summary</h2>
+    <dl class="meta meta--wide">
+      <div><dt>Start date</dt><dd>{{ p.startDate | date: 'longDate' }}</dd></div>
+      <div><dt>Due date</dt><dd>{{ p.dueDate ? (p.dueDate | date: 'longDate') : 'No due date' }}</dd></div>
+      <div><dt>Tasks</dt><dd>{{ p.totalTasks }}</dd></div>
+      <div><dt>Completed</dt><dd>{{ p.completedTasks }} ({{ p.percentComplete }}%)</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="tasks-heading">
+    <div class="section-header">
+      <h2 id="tasks-heading" class="section-title">Tasks</h2>
+      <a [routerLink]="['/tasks/new']" [queryParams]="{ projectId: p.id }" class="btn btn--primary">
+        <span aria-hidden="true">+</span> Add task
+      </a>
+    </div>
+
+    @if (tasks().length === 0) {
+      <p class="state-message">This project has no tasks yet.</p>
+    } @else {
+      <div class="table-wrap" role="region" aria-labelledby="project-tasks-caption" tabindex="0">
+        <table class="table">
+          <caption id="project-tasks-caption" class="visually-hidden">Tasks in {{ p.name }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Status</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of tasks(); track task.id) {
+              <tr>
+                <th scope="row"><a [routerLink]="['/tasks', task.id, 'edit']">{{ task.title }}</a></th>
+                <td><app-status-badge [status]="task.status" /></td>
+                <td><app-priority-badge [priority]="task.priority" /></td>
+                <td>
+                  {{ task.dueDate ? (task.dueDate | date: 'mediumDate') : '—' }}
+                  @if (task.isOverdue) { <span class="tag tag--overdue">Overdue</span> }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <app-confirm-dialog
+    heading="Delete this project?"
+    [message]="'“' + p.name + '” and its ' + p.totalTasks + ' tasks will be permanently deleted.'"
+    confirmLabel="Delete project"
+    (confirmed)="deleteProject()" />
+}
